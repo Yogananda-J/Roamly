@@ -1,40 +1,17 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext } from 'react'
 import { motion } from 'framer-motion'
 import BackButton from '../components/BackButton'
 import { AppContext } from '../store/AppContext'
 
 export default function Profile() {
   const { user } = useContext(AppContext)
-  const [userStats, setUserStats] = useState({
+
+  // Static user stats (can be updated later when backend endpoint is available)
+  const userStats = {
     memberSince: 'January 2024',
     totalBookings: 0,
     upcomingTrips: 0
-  })
-
-  // Fetch user statistics from backend
-  useEffect(() => {
-    const fetchUserStats = async () => {
-      try {
-        const token = localStorage.getItem('token')
-        if (token) {
-          const response = await fetch('/api/user/stats', {
-            headers: {
-              'Authorization': `Bearer ${token}`
-            }
-          })
-          
-          if (response.ok) {
-            const stats = await response.json()
-            setUserStats(stats)
-          }
-        }
-      } catch (error) {
-        console.error('Failed to fetch user stats:', error)
-      }
-    }
-
-    fetchUserStats()
-  }, [])
+  }
 
   // Fallback user data if context is empty
   const displayUser = user || { 

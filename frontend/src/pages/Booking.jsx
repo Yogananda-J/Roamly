@@ -181,7 +181,7 @@ export default function Booking() {
                 <p className="text-sm font-semibold text-gray-700 mb-3">Travel Date</p>
                 <input
                   type="date"
-                  value={date || ''}
+                  value={date && date !== 'undefined' && date !== 'null' ? date : ''}
                   onChange={(e) => setDate(e.target.value)}
                   min={new Date().toISOString().split('T')[0]}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"

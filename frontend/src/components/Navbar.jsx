@@ -8,37 +8,55 @@ export default function Navbar() {
   const location = useLocation()
   const { user, setUser } = useContext(AppContext)
 
-  // Fetch user data on component mount if token exists but no user data
+  // Restore user data from localStorage on component mount
   useEffect(() => {
-    const fetchUserData = async () => {
-      if (token && !user) {
-        try {
-          // Try to get user data from backend using the API instance
-          const api = (await import('../lib/api')).default
-          const response = await api.get('/auth/me')
-          
-          if (response.data) {
-            setUser(response.data)
-          }
-        } catch (error) {
-          // Fallback: get user info from localStorage
-          const storedEmail = localStorage.getItem('userEmail')
-          if (storedEmail) {
-            const userName = storedEmail.split('@')[0]
-            setUser({ 
-              name: userName.charAt(0).toUpperCase() + userName.slice(1), 
-              email: storedEmail 
-            })
-          }
+    if (token && !user) {
+      try {
+        const storedUserData = localStorage.getItem('userData')
+        if (storedUserData) {
+          const userData = JSON.parse(storedUserData)
+          setUser(userData)
         }
+      } catch (error) {
+        console.error('Failed to restore user data:', error)
+        // Clear corrupted data
+        localStorage.removeItem('userData')
+        localStorage.removeItem('token')
       }
     }
-
-    fetchUserData()
   }, [token, user, setUser])
+
+  // Check token expiration (optional - for enhanced security)
+  useEffect(() => {
+    if (token) {
+      try {
+        // Simple token validation - check if token exists and has valid format
+        const tokenParts = token.split('.')
+        if (tokenParts.length !== 3) {
+          // Invalid JWT format
+          logout()
+          return
+        }
+        
+        // You could also decode the JWT to check expiration
+        // This is optional and requires a JWT library
+        const payload = JSON.parse(atob(tokenParts[1]))
+        const currentTime = Date.now() / 1000
+        
+        // Check if token is expired (with 1 hour buffer)
+        if (payload.exp && payload.exp < currentTime - 3600) {
+          logout()
+        }
+      } catch (error) {
+        // Token is invalid, logout user
+        logout()
+      }
+    }
+  }, [token])
 
   const logout = () => {
     localStorage.removeItem('token')
+    localStorage.removeItem('userData')
     localStorage.removeItem('userEmail')
     setUser(null)
     nav('/')

@@ -23,15 +23,20 @@ export default function Signup() {
       localStorage.setItem('token', res.data.token)
       
       // Set user data in context immediately after signup
+      let userData
       if (res.data.user) {
-        setUser(res.data.user)
+        userData = res.data.user
       } else {
         // Fallback: use the signup form data
-        setUser({ 
+        userData = { 
           name: name, 
           email: email 
-        })
+        }
       }
+      
+      // Store user data in localStorage for persistence
+      localStorage.setItem('userData', JSON.stringify(userData))
+      setUser(userData)
       
       nav('/')
     } catch (err) {

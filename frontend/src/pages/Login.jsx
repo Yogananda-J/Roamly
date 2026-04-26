@@ -22,23 +22,27 @@ export default function Login() {
       localStorage.setItem('token', res.data.token)
       
       // Set user data in context
+      let userData
       if (res.data.user) {
-        setUser(res.data.user)
+        userData = res.data.user
       } else if (res.data.name) {
         // Some backends might return name separately
-        setUser({ 
+        userData = { 
           name: res.data.name, 
           email: email 
-        })
+        }
       } else {
         // Fallback: extract user info from email
         const userName = email.split('@')[0]
-        const userObj = { 
+        userData = { 
           name: userName.charAt(0).toUpperCase() + userName.slice(1), 
           email: email 
         }
-        setUser(userObj)
       }
+      
+      // Store user data in localStorage for persistence
+      localStorage.setItem('userData', JSON.stringify(userData))
+      setUser(userData)
       
       nav('/')
     } catch (err) {
