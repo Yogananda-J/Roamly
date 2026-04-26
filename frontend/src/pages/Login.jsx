@@ -21,19 +21,15 @@ export default function Login() {
       const res = await api.post('/api/auth/login', { email, password })
       localStorage.setItem('token', res.data.token)
       
-      console.log('Login response:', res.data) // Debug log
-      
       // Set user data in context
       if (res.data.user) {
         setUser(res.data.user)
-        console.log('User set from backend:', res.data.user)
       } else if (res.data.name) {
         // Some backends might return name separately
         setUser({ 
           name: res.data.name, 
           email: email 
         })
-        console.log('User set from name field:', res.data.name)
       } else {
         // Fallback: extract user info from email
         const userName = email.split('@')[0]
@@ -42,7 +38,6 @@ export default function Login() {
           email: email 
         }
         setUser(userObj)
-        console.log('User set from email fallback:', userObj)
       }
       
       nav('/')

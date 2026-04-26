@@ -13,29 +13,23 @@ export default function Navbar() {
     const fetchUserData = async () => {
       if (token && !user) {
         try {
-          // Try to get user data from backend
-          const response = await fetch('/api/auth/me', {
-            headers: {
-              'Authorization': `Bearer ${token}`
-            }
-          })
+          // Try to get user data from backend using the API instance
+          const api = (await import('../lib/api')).default
+          const response = await api.get('/auth/me')
           
-          if (response.ok) {
-            const userData = await response.json()
-            setUser(userData)
-          } else {
-            // Fallback: get user info from token or localStorage
-            const storedEmail = localStorage.getItem('userEmail')
-            if (storedEmail) {
-              const userName = storedEmail.split('@')[0]
-              setUser({ 
-                name: userName.charAt(0).toUpperCase() + userName.slice(1), 
-                email: storedEmail 
-              })
-            }
+          if (response.data) {
+            setUser(response.data)
           }
         } catch (error) {
-          console.error('Failed to fetch user data:', error)
+          // Fallback: get user info from localStorage
+          const storedEmail = localStorage.getItem('userEmail')
+          if (storedEmail) {
+            const userName = storedEmail.split('@')[0]
+            setUser({ 
+              name: userName.charAt(0).toUpperCase() + userName.slice(1), 
+              email: storedEmail 
+            })
+          }
         }
       }
     }
@@ -44,7 +38,6 @@ export default function Navbar() {
   }, [token, user, setUser])
 
   const logout = () => {
-    console.log('Logging out - clearing user data')
     localStorage.removeItem('token')
     localStorage.removeItem('userEmail')
     setUser(null)
@@ -59,10 +52,6 @@ export default function Navbar() {
 
   // Get user initial - fallback to 'U' if no user data
   const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'U'
-
-  // Debug logging
-  console.log('Navbar - Current user:', user)
-  console.log('Navbar - User initial:', userInitial)
 
   return (
     <nav className="w-full border-b border-gray-200 bg-white h-16">

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import api from '../lib/api'
 import Loader from '../components/Loader'
 import BackButton from '../components/BackButton'
+import Button from '../components/Button'
 
 export default function Booking() {
   const { id } = useParams()
